@@ -9,11 +9,11 @@ EXCLUDE_NAMES = {
     "_inspeccion",
     "_patched_variants",
 }
-EXCLUDE_PREFIXES = ("_",)  # cualquier carpeta/archivo que empiece con "_"
+EXCLUDE_PREFIXES = ("_",)
 
 
 def get_game_save_dir() -> Path:
-    # Ruta típica en Windows (R.E.P.O.)
+
     return Path.home() / "AppData" / "LocalLow" / "semiwork" / "Repo" / "saves"
 
 
@@ -25,7 +25,7 @@ def find_latest_backup_dir(backups_root: Path) -> Path | None:
     if not candidates:
         return None
 
-    # El más reciente por fecha de modificación
+
     candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     return candidates[0]
 
@@ -35,7 +35,6 @@ def should_copy(name: str) -> bool:
         return False
     if name.startswith(EXCLUDE_PREFIXES):
         return False
-    # también evitamos reportes de texto que no son parte del save
     if name.lower().endswith(".txt"):
         return False
     return True
@@ -44,16 +43,13 @@ def should_copy(name: str) -> bool:
 def copy_backup_to_game(backup_dir: Path, game_save_dir: Path):
     game_save_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    # Si ya existe la carpeta saves, la movemos para no perder nada
     if game_save_dir.exists():
         stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         prev_dir = game_save_dir.parent / f"saves_BEFORE_RESTORE_{stamp}"
-        # Si ya existiera por alguna razón, le agregamos sufijo
         if prev_dir.exists():
             prev_dir = game_save_dir.parent / f"saves_BEFORE_RESTORE_{stamp}_2"
         shutil.move(str(game_save_dir), str(prev_dir))
 
-    # Creamos de nuevo saves y copiamos el backup
     game_save_dir.mkdir(parents=True, exist_ok=True)
 
     for item in backup_dir.iterdir():
@@ -85,7 +81,8 @@ def main():
         )
         return
 
-    # Restaurar
+    # Restauramos la mierda
+
     try:
         copy_backup_to_game(latest, game_save_dir)
     except PermissionError as e:

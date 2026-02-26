@@ -28,7 +28,6 @@ def main():
 
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     dest = backups_dir / f"repo_saves_{username}_{timestamp}"
-
     try:
 
         shutil.copytree(src, dest, copy_function=shutil.copy2)
